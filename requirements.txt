@@ -1,0 +1,18 @@
+fastapi
+uvicorn[standard]
+pydantic>=2.0
+pydantic-settings
+python-dotenv
+SQLAlchemy>=2.0
+alembic
+psycopg[binary]
+PyJWT
+argon2-cffi
+google-genai
+pgvector
+PyMuPDF
+
+# Development and testing
+pytest
+httpx
+ruff
