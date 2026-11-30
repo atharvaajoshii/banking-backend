@@ -8,6 +8,7 @@ os.environ["DATABASE_URL"] = "postgresql+asyncpg://test:test@localhost:5432/test
 def main():
     # 1. Config loads
     from app.core.config import settings
+
     assert settings.app_name == "BankCore"
     print("✓ Config loads correctly")
 
@@ -23,7 +24,13 @@ def main():
     )
 
     tables = set(Base.metadata.tables.keys())
-    expected = {"customers", "accounts", "transactions", "ledger_entries", "approval_requests"}
+    expected = {
+        "customers",
+        "accounts",
+        "transactions",
+        "ledger_entries",
+        "approval_requests",
+    }
     assert expected.issubset(tables), f"Missing tables: {expected - tables}"
     print(f"✓ All 5 tables registered: {sorted(tables)}")
 
@@ -38,6 +45,7 @@ def main():
 
     # 6. Main app builds and wires all routes
     from app.main import app
+
     assert app.title == "BankCore"
     routes = list(app.openapi()["paths"].keys())
     expected_paths = [
@@ -59,7 +67,10 @@ def main():
     ]
     for ep in expected_paths:
         assert ep in routes, f"Missing route: {ep} (found: {routes})"
-    print(f"✓ All {len(expected_paths)} API routes registered and FastAPI app builds correctly")
+    print(
+        f"✓ All {len(expected_paths)} API routes registered "
+        "and FastAPI app builds correctly"
+    )
 
     # 7. Bank config provider
     from decimal import Decimal
@@ -82,16 +93,36 @@ def main():
 
     # 9. Enum verification
     assert set(KYCStatus) == {KYCStatus.PENDING, KYCStatus.VERIFIED, KYCStatus.REJECTED}
-    assert set(AccountStatus) == {AccountStatus.ACTIVE, AccountStatus.FROZEN, AccountStatus.CLOSED}
-    assert set(TransactionType) == {TransactionType.DEPOSIT, TransactionType.WITHDRAWAL, TransactionType.TRANSFER, TransactionType.REVERSAL}
-    assert set(TransactionStatus) == {TransactionStatus.PENDING_APPROVAL, TransactionStatus.COMPLETED, TransactionStatus.FAILED, TransactionStatus.REJECTED, TransactionStatus.REVERSED}
+    assert set(AccountStatus) == {
+        AccountStatus.ACTIVE,
+        AccountStatus.FROZEN,
+        AccountStatus.CLOSED,
+    }
+    assert set(TransactionType) == {
+        TransactionType.DEPOSIT,
+        TransactionType.WITHDRAWAL,
+        TransactionType.TRANSFER,
+        TransactionType.REVERSAL,
+    }
+    assert set(TransactionStatus) == {
+        TransactionStatus.PENDING_APPROVAL,
+        TransactionStatus.COMPLETED,
+        TransactionStatus.FAILED,
+        TransactionStatus.REJECTED,
+        TransactionStatus.REVERSED,
+    }
     assert set(EntryType) == {EntryType.DEBIT, EntryType.CREDIT}
-    assert set(ApprovalStatus) == {ApprovalStatus.PENDING, ApprovalStatus.APPROVED, ApprovalStatus.REJECTED}
+    assert set(ApprovalStatus) == {
+        ApprovalStatus.PENDING,
+        ApprovalStatus.APPROVED,
+        ApprovalStatus.REJECTED,
+    }
     print("✓ All enums have correct members")
 
     print("\n" + "=" * 60)
     print("  ✅ ALL STRUCTURAL CHECKS PASSED")
     print("=" * 60)
+
 
 if __name__ == "__main__":
     main()
